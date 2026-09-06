@@ -1,0 +1,12 @@
+# Core (required for nlp + advisory modules)
+numpy>=1.26
+scikit-learn>=1.4
+joblib>=1.3
+
+# OCR module (required only if you use finance_ai_core.ocr)
+opencv-python-headless>=4.9
+easyocr>=1.7          # optional: heavier, higher accuracy, needs torch
+pytesseract>=0.3.10   # optional: lighter alternative, needs system tesseract-ocr binary
+
+# Dev/test
+pytest>=8.0
