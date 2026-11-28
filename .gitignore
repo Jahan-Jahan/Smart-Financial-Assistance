@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# local runtime data
+finance.db
+models/
+.env
+
+# regenerable evaluation inputs (python -m eval.make_synthetic_receipts)
+eval/receipts/
