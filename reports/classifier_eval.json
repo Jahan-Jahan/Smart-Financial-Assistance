@@ -1,0 +1,48 @@
+{
+  "n_rows": 1440,
+  "n_merchants": 239,
+  "n_splits": 5,
+  "test_size": 0.3,
+  "results": {
+    "rules": {
+      "accuracy": 0.358,
+      "macro_f1": 0.44,
+      "accuracy_std": 0.035
+    },
+    "ml_word": {
+      "accuracy": 0.566,
+      "macro_f1": 0.565,
+      "accuracy_std": 0.03
+    },
+    "ml_char": {
+      "accuracy": 0.603,
+      "macro_f1": 0.588,
+      "accuracy_std": 0.027
+    },
+    "composed_char@0.3": {
+      "accuracy": 0.671,
+      "macro_f1": 0.659,
+      "accuracy_std": 0.032
+    },
+    "composed_char@0.4": {
+      "accuracy": 0.674,
+      "macro_f1": 0.662,
+      "accuracy_std": 0.035
+    },
+    "composed_char@0.5": {
+      "accuracy": 0.67,
+      "macro_f1": 0.657,
+      "accuracy_std": 0.04
+    },
+    "composed_char@0.6": {
+      "accuracy": 0.668,
+      "macro_f1": 0.656,
+      "accuracy_std": 0.041
+    },
+    "composed_char@0.7": {
+      "accuracy": 0.665,
+      "macro_f1": 0.652,
+      "accuracy_std": 0.039
+    }
+  }
+}

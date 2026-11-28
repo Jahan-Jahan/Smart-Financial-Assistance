@@ -1,0 +1,70 @@
+{
+  "engine": "tesseract",
+  "n_images": 60,
+  "accuracy": {
+    "raw_gray": {
+      "clean": {
+        "total": 1.0,
+        "date": 1.0,
+        "merchant": 1.0,
+        "n": 15
+      },
+      "ALL": {
+        "total": 0.75,
+        "date": 0.783,
+        "merchant": 0.833,
+        "n": 60
+      },
+      "rotated": {
+        "total": 0.8,
+        "date": 0.867,
+        "merchant": 1.0,
+        "n": 15
+      },
+      "noisy": {
+        "total": 0.933,
+        "date": 1.0,
+        "merchant": 1.0,
+        "n": 15
+      },
+      "low_light": {
+        "total": 0.267,
+        "date": 0.267,
+        "merchant": 0.333,
+        "n": 15
+      }
+    },
+    "preprocessed": {
+      "clean": {
+        "total": 1.0,
+        "date": 1.0,
+        "merchant": 1.0,
+        "n": 15
+      },
+      "ALL": {
+        "total": 1.0,
+        "date": 0.967,
+        "merchant": 1.0,
+        "n": 60
+      },
+      "rotated": {
+        "total": 1.0,
+        "date": 1.0,
+        "merchant": 1.0,
+        "n": 15
+      },
+      "noisy": {
+        "total": 1.0,
+        "date": 0.867,
+        "merchant": 1.0,
+        "n": 15
+      },
+      "low_light": {
+        "total": 1.0,
+        "date": 1.0,
+        "merchant": 1.0,
+        "n": 15
+      }
+    }
+  }
+}
