@@ -7,4 +7,4 @@ Sub-packages:
     common     - shared dataclasses/enums with zero web-framework deps
 """
 
-__version__ = "0.1.0"
+__version__ = "0.3.0"
