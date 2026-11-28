@@ -19,6 +19,7 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Optional
 
+from finance_ai_core.common.textmatch import find_keywords
 from finance_ai_core.common.types import Category, NecessityResult
 
 # Baseline necessity prior per category (before keyword/amount adjustment).
@@ -70,12 +71,12 @@ class NecessityScorer:
         category: Category,
         amount: Optional[Decimal] = None,
     ) -> NecessityResult:
-        text = description.lower()
         base = self.category_prior.get(category, 3)
         reasons = [f"base score {base} for category '{category.value}'"]
 
-        essential_hits = [kw for kw in _ESSENTIAL_KEYWORDS if kw in text]
-        discretionary_hits = [kw for kw in _DISCRETIONARY_KEYWORDS if kw in text]
+        # Whole-word matching: "rent" must not match "current", "bar" must not match "barber".
+        essential_hits = find_keywords(description, _ESSENTIAL_KEYWORDS)
+        discretionary_hits = find_keywords(description, _DISCRETIONARY_KEYWORDS)
 
         adjusted = base
         if essential_hits:
