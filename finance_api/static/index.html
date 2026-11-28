@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Financial Assistance</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">$</span>
+      <div>
+        <h1>Smart Financial Assistance</h1>
+        <p class="muted">Track spending, scan receipts, stay inside your budget.</p>
+      </div>
+    </div>
+    <form class="controls" id="controls">
+      <label>User
+        <input id="user-id" type="text" maxlength="40" autocomplete="off" spellcheck="false">
+      </label>
+      <label>Month
+        <input id="month" type="month" required>
+      </label>
+      <button type="submit" class="btn">Refresh</button>
+      <button type="button" class="btn btn-ghost" id="demo-btn" title="Fill the selected month with sample data">Load demo data</button>
+    </form>
+  </header>
+
+  <div id="error-banner" class="banner banner-error" role="alert" hidden></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <main class="layout">
+    <!-- ===================== LEFT: actions ===================== -->
+    <section class="column">
+      <article class="card">
+        <h2>Add transaction</h2>
+        <form id="txn-form" novalidate>
+          <div class="row">
+            <label class="grow">Amount
+              <input id="txn-amount" type="text" inputmode="decimal" placeholder="0.00" required>
+            </label>
+            <label>Date
+              <input id="txn-date" type="date" required>
+            </label>
+          </div>
+          <label>Description
+            <input id="txn-description" type="text" maxlength="200" placeholder="e.g. Starbucks coffee" required>
+          </label>
+          <div class="row">
+            <label class="grow"><span>Merchant <span class="muted">(optional)</span></span>
+              <input id="txn-merchant" type="text" maxlength="120">
+            </label>
+            <label class="grow">Category
+              <select id="txn-category"></select>
+            </label>
+          </div>
+          <div class="row actions">
+            <label class="btn btn-secondary file-btn">
+              Scan receipt
+              <input id="receipt-file" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden>
+            </label>
+            <button type="submit" class="btn btn-primary" id="txn-save">Save transaction</button>
+          </div>
+        </form>
+
+        <div id="receipt-review" class="review" hidden>
+          <h3>Receipt review</h3>
+          <p class="muted small">Check the values below, fix anything the scan got wrong, then save.</p>
+          <dl class="kv" id="receipt-fields"></dl>
+          <ul class="warnings" id="receipt-warnings"></ul>
+          <details>
+            <summary>Recognized text</summary>
+            <pre id="receipt-raw"></pre>
+          </details>
+          <button type="button" class="btn btn-ghost small" id="receipt-discard">Discard receipt</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Income &amp; budgets</h2>
+        <form id="income-form" class="row" novalidate>
+          <label class="grow">Monthly income
+            <input id="income-amount" type="text" inputmode="decimal" placeholder="3000.00">
+          </label>
+          <button type="submit" class="btn btn-secondary align-end">Save income</button>
+        </form>
+        <form id="budget-form" class="row" novalidate>
+          <label class="grow">Category budget
+            <select id="budget-category"></select>
+          </label>
+          <label class="grow">Monthly limit
+            <input id="budget-amount" type="text" inputmode="decimal" placeholder="200.00">
+          </label>
+          <button type="submit" class="btn btn-secondary align-end">Save budget</button>
+        </form>
+        <p class="muted small">Alerts appear when a purchase pushes a category to 80% or 100% of its limit, or when a
+          group drifts away from the 50/30/20 rule.</p>
+      </article>
+    </section>
+
+    <!-- ===================== RIGHT: dashboard ===================== -->
+    <section class="column wide">
+      <div class="kpis" id="kpis"></div>
+
+      <article class="card">
+        <h2>Alerts</h2>
+        <div id="alerts"></div>
+      </article>
+
+      <div class="two-up">
+        <article class="card">
+          <h2>Spending by category</h2>
+          <div id="category-chart"></div>
+        </article>
+        <article class="card">
+          <h2>50 / 30 / 20 rule</h2>
+          <div id="rule-chart"></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <h2>Budgets</h2>
+        <div id="budget-status"></div>
+      </article>
+
+      <article class="card">
+        <h2>Transactions</h2>
+        <div class="table-wrap">
+          <table id="txn-table">
+            <thead>
+              <tr><th>Date</th><th>Description</th><th>Category</th><th class="num">Amount</th>
+                  <th>Need</th><th>Source</th><th><span class="sr-only">Actions</span></th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p id="txn-empty" class="muted" hidden>No transactions in this month yet.</p>
+      </article>
+
+      <article class="card">
+        <h2>Alert history</h2>
+        <ul class="history" id="history"></ul>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer muted small">
+    API docs: <a href="/docs">/docs</a> &middot; No authentication: any user id works. Demo setup only.
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
