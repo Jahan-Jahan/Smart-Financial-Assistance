@@ -99,32 +99,61 @@ class ReceiptPreprocessor:
     def _denoise(self, gray: np.ndarray) -> np.ndarray:
         return cv2.fastNlMeansDenoising(gray, h=self.config.denoise_h)
 
+    def _estimate_skew_angle(self, gray: np.ndarray) -> float:
+        """Estimate the rotation (degrees, cv2 convention) that straightens the text.
+
+        Projection-profile method: rotate the foreground mask through candidate
+        angles and keep the one whose row-sum profile has the highest variance
+        (text lines aligned with the rows give sharp peaks and deep valleys).
+        Unlike `cv2.minAreaRect`, this does not depend on OpenCV's angle
+        convention, which differs between OpenCV versions.
+
+        Limitation: skew far beyond `deskew_angle_limit` cannot be detected
+        reliably; set the limit above the largest tilt you expect.
+        """
+        h, w = gray.shape[:2]
+        scale = min(1.0, 800.0 / max(h, w))  # a small copy is enough and much faster
+        small = cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA) if scale < 1 else gray
+        foreground = cv2.threshold(
+            cv2.bitwise_not(small), 0, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU)[1]
+        if cv2.countNonZero(foreground) < 50:
+            return 0.0
+
+        sh, sw = foreground.shape[:2]
+        center = (sw / 2.0, sh / 2.0)
+
+        def score(angle: float) -> float:
+            matrix = cv2.getRotationMatrix2D(center, angle, 1.0)
+            rotated = cv2.warpAffine(foreground, matrix, (sw, sh), flags=cv2.INTER_LINEAR)
+            return float(np.var(rotated.sum(axis=1, dtype=np.float64)))
+
+        limit = self.config.deskew_angle_limit
+        coarse = np.arange(-limit, limit + 1e-9, 1.0)
+        best = float(max(coarse, key=score))
+        if abs(best) >= limit:
+            # The best candidate sits on the edge of the search range: the true
+            # skew is probably larger than the limit, and an in-range angle
+            # would be a misleading partial (or spurious) correction.
+            return 0.0
+        fine = np.arange(best - 1.0, best + 1.0 + 1e-9, 0.25)
+        angle = float(max(fine, key=score))
+        # Skew beyond the limit is more likely noise (or a rotated page) than a
+        # slightly tilted receipt: do not trust a partial correction.
+        return angle if abs(angle) <= limit else 0.0
+
     def _deskew(self, gray: np.ndarray) -> np.ndarray:
-        """Estimate skew angle via minAreaRect over thresholded foreground
-        pixels and rotate to correct it. Falls back to the input image if
-        the estimated angle looks unreliable (e.g. near-blank image)."""
-        inverted = cv2.bitwise_not(gray)
-        thresh = cv2.threshold(inverted, 0, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU)[1]
-        coords = np.column_stack(np.where(thresh > 0))
-        if coords.shape[0] < 50:
-            logger.debug("Too few foreground pixels to estimate skew; skipping deskew")
+        """Rotate the image to correct its skew. Returns the input unchanged if
+        the estimated skew is negligible or the image has too little content."""
+        angle = self._estimate_skew_angle(gray)
+        if abs(angle) < 0.25:
             return gray
 
-        angle = cv2.minAreaRect(coords)[-1]
-        # cv2.minAreaRect returns angle in [-90, 0); normalize to [-45, 45]
-        angle = -(90 + angle) if angle < -45 else -angle
-
-        if abs(angle) > self.config.deskew_angle_limit or abs(angle) < 0.1:
-            return gray  # ignore implausible or negligible skew
-
         (h, w) = gray.shape[:2]
-        center = (w // 2, h // 2)
-        rot_matrix = cv2.getRotationMatrix2D(center, angle, 1.0)
-        rotated = cv2.warpAffine(
+        rot_matrix = cv2.getRotationMatrix2D((w / 2.0, h / 2.0), angle, 1.0)
+        return cv2.warpAffine(
             gray, rot_matrix, (w, h),
             flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE,
         )
-        return rotated
 
     def _adaptive_threshold(self, gray: np.ndarray) -> np.ndarray:
         block_size = self.config.adaptive_block_size
